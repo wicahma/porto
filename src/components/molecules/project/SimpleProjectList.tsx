@@ -1,5 +1,6 @@
 "use client";
 
+import { SmartImage } from "@/components/atoms/images/ImageWithFallback";
 import FolderIcon from "@/assets/svg/folder";
 import ProjectIcon from "@/assets/svg/project-icon";
 import { useProjectCount, useProjects } from "@/hooks/queries/project.wrapper";
@@ -93,15 +94,26 @@ const FEATURED_FOUR_PROJECTS: Partial<TProjectRow>[] = [
 
 const TARGET_ORDER = ["Onesist", "TypeScript Gateway", "Patok", "Blindfold"];
 
-const CORE_STACK = [
-  "TypeScript",
-  "Go",
-  "Next.js",
-  "React",
-  "PostgreSQL",
-  "Node.js",
-  ".NET",
-  "Docker",
+/** Chips in the "What i work with" panel: logo, label and the project's home. */
+const STACK: readonly { name: string; slug: string; href: string }[] = [
+  { name: "Next.js", slug: "nextjs", href: "https://nextjs.org" },
+  { name: "React", slug: "react", href: "https://react.dev" },
+  { name: "TypeScript", slug: "typescript", href: "https://www.typescriptlang.org" },
+  { name: "JavaScript", slug: "javascript", href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript" },
+  { name: "Go", slug: "go", href: "https://go.dev" },
+  { name: "Express", slug: "express", href: "https://expressjs.com" },
+  { name: "PostgreSQL", slug: "postgresql", href: "https://www.postgresql.org" },
+  { name: "Redis", slug: "redis", href: "https://redis.io" },
+  { name: "Kafka", slug: "kafka", href: "https://kafka.apache.org" },
+  { name: "MongoDB", slug: "mongodb", href: "https://www.mongodb.com" },
+  { name: "TanStack", slug: "tanstack", href: "https://tanstack.com" },
+  { name: "Docker", slug: "docker", href: "https://www.docker.com" },
+  { name: "Kubernetes", slug: "kubernetes", href: "https://kubernetes.io" },
+  { name: "GitHub", slug: "github", href: "https://github.com" },
+  { name: "C#", slug: "csharp", href: "https://learn.microsoft.com/dotnet/csharp" },
+  { name: ".NET", slug: "dotnet", href: "https://dotnet.microsoft.com" },
+  { name: "Sentry", slug: "sentry", href: "https://sentry.io" },
+  { name: "Grafana", slug: "grafana", href: "https://grafana.com" },
 ];
 
 export const SimpleProjectList: React.FC = () => {
@@ -254,81 +266,28 @@ export const SimpleProjectList: React.FC = () => {
             My go-to technologies for building projects.
           </p>
 
-          {/* Tech Chips (Compact) */}
+          {/* Tech chips: every logo links out to the project's home */}
           <div className="flex flex-wrap items-center gap-2 pt-1.5">
-            {/* Grafana */}
-            <a
-              href="https://grafana.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--ink-700b)] border border-neutral-800 hover:border-neutral-700 text-neutral-300 text-xs font-medium transition-colors hover:text-white group"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-3.5 h-3.5 shrink-0"
+            {STACK.map((tech) => (
+              <a
+                key={tech.slug}
+                href={tech.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--ink-700b)] border border-neutral-800 hover:border-neutral-700 text-neutral-300 text-xs font-medium transition-colors hover:text-white"
               >
-                <path
-                  d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2Z"
-                  fill="var(--grafana)"
+                <SmartImage
+                  src={`/stack/${tech.slug}.webp`}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-3.5 w-3.5 shrink-0 object-contain"
                 />
-                <path
-                  d="M16.5 12C16.5 14.485 14.485 16.5 12 16.5C9.515 16.5 7.5 14.485 7.5 12C7.5 9.515 9.515 7.5 12 7.5C14.485 7.5 16.5 9.515 16.5 12Z"
-                  fill="var(--grafana-hi)"
-                />
-                <circle cx="12" cy="12" r="2.5" fill="var(--text-hi)" />
-              </svg>
-              <span>Grafana</span>
-              <ArrowUpRight className="w-3 h-3 text-neutral-500 group-hover:text-white transition-colors" />
-            </a>
-
-            {/* Redis */}
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--ink-700b)] border border-neutral-800 text-neutral-300 text-xs font-medium">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-3.5 h-3.5 shrink-0"
-              >
-                <path
-                  d="M3 7.5L12 3L21 7.5L12 12L3 7.5Z"
-                  fill="var(--redis-top)"
-                />
-                <path
-                  d="M3 7.5L12 12V21L3 16.5V7.5Z"
-                  fill="var(--redis-back)"
-                />
-                <path
-                  d="M21 7.5L12 12V21L21 16.5V7.5Z"
-                  fill="var(--redis-side)"
-                />
-                <path
-                  d="M7 8L12 5.5L17 8L12 10.5L7 8Z"
-                  fill="var(--text-hi)"
-                  fillOpacity="0.4"
-                />
-              </svg>
-              <span>Redis</span>
-            </div>
-          </div>
-
-          <div className="mt-4 border-t border-[var(--line-soft)] pt-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500">
-              Core stack
-            </span>
-            <ul className="mt-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-              {CORE_STACK.map((tech) => (
-                <li
-                  key={tech}
-                  className="border-b border-[var(--line-soft)] py-1 last:border-b-0"
-                >
-                  <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-300">
-                    {tech}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                <span>{tech.name}</span>
+                <ArrowUpRight className="w-3 h-3 text-neutral-500 group-hover:text-white transition-colors" />
+              </a>
+            ))}
           </div>
         </div>
       </div>
