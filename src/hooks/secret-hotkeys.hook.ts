@@ -26,6 +26,9 @@ export function useSecretHotkeys(
   const bufferLength = hotkeys.length;
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    // An empty pattern would match every keypress (the buffer is always empty
+    // at length 0), so it must never arm the listener at all.
+    if (bufferLength === 0) return;
     if (options?.ignoreInput && isInputElement(event.target)) {
       return;
     }
@@ -41,6 +44,7 @@ export function useSecretHotkeys(
   };
 
   useEffect(() => {
+    if (bufferLength === 0) return;
     window.addEventListener("keydown", handleKeyDown, { passive: true });
     return () => {
       window.removeEventListener("keydown", handleKeyDown);

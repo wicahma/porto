@@ -11,10 +11,14 @@ const Providers: React.FC<{
   resolvedVal: Partial<Awaited<ReturnType<typeof vals>>>;
 }> = ({ children, resolvedVal }) => {
   const router = useRouter();
-  useSecretHotkeys(resolvedVal?.hotkeys || "", (hotkey) => {
-    router.push(
-      `${resolvedVal?.redirectPage}?key=${resolvedVal?.adminSecretKey}`,
-    );
+  const redirectPage = resolvedVal?.redirectPage;
+  const adminSecretKey = resolvedVal?.adminSecretKey;
+
+  useSecretHotkeys(resolvedVal?.hotkeys || "", () => {
+    // Both come from env: without them the route would be /undefined?key=undefined,
+    // so a partially configured deployment simply stays put.
+    if (!redirectPage || !adminSecretKey) return;
+    router.push(`${redirectPage}?key=${adminSecretKey}`);
   });
 
   return (
