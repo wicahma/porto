@@ -4,6 +4,20 @@ export const metadata: Metadata = {
   title: "Privacy Policy — MCP Core",
   description:
     "Privacy policy for MCP Core, a personal automation application operated by Teguh Dwi Cahya Kusuma.",
+  // This page exists for Google's OAuth verification review, not for search
+  // traffic. Keep it out of every index: noindex meta plus the X-Robots-Tag
+  // header (set in next.config.ts), and deliberately no robots.txt disallow —
+  // blocking the crawl would stop crawlers from ever seeing the noindex.
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
 };
 
 export const dynamic = "force-static";
