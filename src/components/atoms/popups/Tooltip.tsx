@@ -33,6 +33,8 @@ export default function Tooltip({
       role="tooltip"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onFocus={handleMouseEnter}
+      onBlur={handleMouseLeave}
       onClick={handleClick}
     >
       {children}

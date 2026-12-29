@@ -22,6 +22,7 @@ export type Database = {
           excerpt: string | null;
           id: string;
           image: string;
+          is_ai_generated: boolean;
           meta_description: string | null;
           meta_keywords: string[] | null;
           meta_title: string | null;
@@ -39,6 +40,7 @@ export type Database = {
           excerpt?: string | null;
           id?: string;
           image: string;
+          is_ai_generated?: boolean;
           meta_description?: string | null;
           meta_keywords?: string[] | null;
           meta_title?: string | null;
@@ -56,6 +58,7 @@ export type Database = {
           excerpt?: string | null;
           id?: string;
           image?: string;
+          is_ai_generated?: boolean;
           meta_description?: string | null;
           meta_keywords?: string[] | null;
           meta_title?: string | null;

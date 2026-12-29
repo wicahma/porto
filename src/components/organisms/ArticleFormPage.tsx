@@ -39,6 +39,7 @@ export const ArticleFormPage = () => {
     metaDescription,
     metaKeywords,
     ogImage,
+    isAiGenerated,
   } = hooks.data;
   const {
     isEdit,
@@ -56,6 +57,7 @@ export const ArticleFormPage = () => {
     setMetaDescription,
     setMetaKeywords,
     setOgImage,
+    setIsAiGenerated,
     imageFile,
     setImageFile,
   } = hooks.state;
@@ -197,6 +199,28 @@ export const ArticleFormPage = () => {
                         />
                       </div>
                     </div>
+
+                    <label
+                      htmlFor="isAiGenerated"
+                      className="flex cursor-pointer items-start gap-3 rounded-lg border border-neutral-800 bg-neutral-900/60 p-4"
+                    >
+                      <input
+                        id="isAiGenerated"
+                        type="checkbox"
+                        checked={isAiGenerated}
+                        onChange={(e) => setIsAiGenerated(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 accent-[var(--signal)]"
+                      />
+                      <span>
+                        <span className="block text-sm font-medium text-neutral-200">
+                          AI Generated
+                        </span>
+                        <span className="block text-xs text-neutral-500">
+                          Show the AI-generated content identifier chip on the
+                          article page.
+                        </span>
+                      </span>
+                    </label>
 
                     <FileUpload
                       id="image"

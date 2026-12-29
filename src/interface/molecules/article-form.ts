@@ -11,6 +11,7 @@ export interface ArticleFormData {
   metaDescription: string;
   metaKeywords: string;
   ogImage: string;
+  isAiGenerated: boolean;
 }
 
 export interface ArticleFormState {
@@ -31,6 +32,7 @@ export interface ArticleFormState {
   setMetaDescription: (value: string) => void;
   setMetaKeywords: (value: string) => void;
   setOgImage: (value: string) => void;
+  setIsAiGenerated: (value: boolean) => void;
   imageFile: File | null;
   setImageFile: (file: File | null) => void;
   isUploading: boolean;

@@ -1,5 +1,6 @@
 "use client";
 
+import AiGeneratedChip from "@/components/atoms/chips/AiGeneratedChip";
 import ArticleHtml from "@/components/atoms/content/ArticleHtml";
 import { SmartImage } from "@/components/atoms/images/ImageWithFallback";
 import ArticleFooter from "@/components/molecules/ArticleFooter";
@@ -40,6 +41,11 @@ const ArticleDetailPage = ({
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500">
               {dateLabel} · {data?.read_time}
             </span>
+            <RenderIf condition={Boolean(data?.is_ai_generated)}>
+              <div className="ml-auto">
+                <AiGeneratedChip />
+              </div>
+            </RenderIf>
           </div>
         </div>
 

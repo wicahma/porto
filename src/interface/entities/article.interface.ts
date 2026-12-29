@@ -19,6 +19,7 @@ export interface CreateArticleInput {
   meta_description?: string;
   meta_keywords?: string[];
   og_image?: string;
+  is_ai_generated?: boolean;
 }
 
 export interface UpdateArticleInput extends Partial<CreateArticleInput> {

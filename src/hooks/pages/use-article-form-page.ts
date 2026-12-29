@@ -40,6 +40,7 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
   const [metaDescription, setMetaDescription] = useState("");
   const [metaKeywords, setMetaKeywords] = useState("");
   const [ogImage, setOgImage] = useState("");
+  const [isAiGenerated, setIsAiGenerated] = useState(false);
 
   // File upload states
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -58,6 +59,7 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
       setMetaDescription(existingArticle.meta_description || "");
       setMetaKeywords(existingArticle.meta_keywords?.join(", ") || "");
       setOgImage(existingArticle.og_image || "");
+      setIsAiGenerated(Boolean(existingArticle.is_ai_generated));
 
       setContent(existingArticle.content || "");
     }
@@ -97,6 +99,7 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
           .map((k) => k.trim())
           .filter(Boolean),
         og_image: ogImage || image,
+        is_ai_generated: isAiGenerated,
       };
 
       let savedArticleId = articleId;
@@ -167,6 +170,7 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
     metaDescription,
     metaKeywords,
     ogImage,
+    isAiGenerated,
   };
 
   const isSubmitting =
@@ -198,6 +202,7 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
     setMetaDescription,
     setMetaKeywords,
     setOgImage,
+    setIsAiGenerated,
     imageFile,
     setImageFile,
     isUploading,
