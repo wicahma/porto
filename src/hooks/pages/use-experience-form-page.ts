@@ -10,6 +10,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { formatDateRange } from "@/utils/helper/date.utils";
 
 export const useExperienceFormPage = () => {
   const router = useRouter();
@@ -89,6 +90,11 @@ export const useExperienceFormPage = () => {
     } else {
       toast.error("At least one job position is required");
     }
+  };
+
+  const handleRemoveJob = (e: React.MouseEvent, index: number) => {
+    e.stopPropagation();
+    removeJob(index);
   };
 
   const updateJob = (
@@ -195,13 +201,26 @@ export const useExperienceFormPage = () => {
     }
   };
 
+  const isSubmitting =
+    createExperience.isPending || updateExperience.isPending;
+  const submitLabel = isSubmitting
+    ? "Saving..."
+    : isEdit
+      ? "Update Experience"
+      : "Create Experience";
+
   return {
     data: {
       company,
       location,
       tags,
       logo,
-      jobs,
+      jobs: jobs.map((job) => ({
+        ...job,
+        periodLabel: job.start_date
+          ? ` • ${formatDateRange(job.start_date, job.end_date, job.is_current)}`
+          : undefined,
+      })),
       collapsedJobs,
     },
     state: {
@@ -209,18 +228,16 @@ export const useExperienceFormPage = () => {
       setLocation,
       setTags,
       setLogo,
-      setCollapsedJobs,
       isEdit,
       isLoading,
+      isSubmitting,
+      submitLabel,
     },
     handlers: {
-      createExperience,
-      updateExperience,
       handleSubmit,
-      validateForm,
+      handleRemoveJob,
       toggleCollapse,
       updateJob,
-      removeJob,
       addJob,
     },
   };

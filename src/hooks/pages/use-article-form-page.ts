@@ -13,11 +13,7 @@ import {
   useUpdateArticle,
 } from "../queries/article.wrapper";
 import { apiUploadFile, apiDeleteFiles } from "@/lib/api/storage.api";
-import {
-  collectStorageKeys,
-  getStorageFileUrl,
-  isStorageKey,
-} from "@/utils/helper/storage";
+import { collectStorageKeys } from "@/utils/helper/storage";
 import toast from "react-hot-toast";
 
 export const useArticleFormPage = (): UseArticleFormHooks => {
@@ -63,32 +59,7 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
       setMetaKeywords(existingArticle.meta_keywords?.join(", ") || "");
       setOgImage(existingArticle.og_image || "");
 
-      // Content is stored as an S3 key once uploaded. Load the real HTML so the
-      // editor never shows (and re-saves) the raw key, which would destroy it.
-      const raw = existingArticle.content || "";
-      if (isStorageKey(raw)) {
-        let cancelled = false;
-        fetch(getStorageFileUrl(raw))
-          .then((res) => (res.ok ? res.text() : ""))
-          .then((html) => {
-            if (cancelled) return;
-            if (html) setContent(html);
-            else {
-              // Keep the key so the stored HTML is never overwritten with junk.
-              setContent(raw);
-              toast.error("Could not load article content");
-            }
-          })
-          .catch(() => {
-            if (cancelled) return;
-            setContent(raw);
-            toast.error("Could not load article content");
-          });
-        return () => {
-          cancelled = true;
-        };
-      }
-      setContent(raw);
+      setContent(existingArticle.content || "");
     }
   }, [existingArticle]);
 
@@ -130,11 +101,7 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
 
       let savedArticleId = articleId;
       const previousKeys = isEdit
-        ? collectStorageKeys(
-            existingArticle?.image,
-            existingArticle?.content,
-            existingArticle?.og_image,
-          )
+        ? collectStorageKeys(existingArticle?.image, existingArticle?.og_image)
         : [];
 
       if (isEdit && articleId) {
@@ -144,9 +111,8 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
         savedArticleId = result?.data?.id || null;
       }
 
-      // After successful database save, upload files if any
+      // After successful database save, upload the image file if any
       let updatedImagePath = image;
-      let updatedContentPath = content;
 
       if (imageFile && savedArticleId) {
         toast.loading("Uploading image...");
@@ -159,34 +125,12 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
         }
       }
 
-      // Upload HTML content to storage
-      if (content && savedArticleId) {
-        toast.loading("Saving content...");
-        const htmlBlob = new Blob([content], { type: "text/html" });
-        const htmlFile = new File(
-          [htmlBlob],
-          `article_${savedArticleId}_content.html`,
-          { type: "text/html" },
-        );
-        const htmlUploadResult = await apiUploadFile("articles", htmlFile);
-
-        if (htmlUploadResult.data?.path) {
-          updatedContentPath = htmlUploadResult.data.path;
-        } else {
-          toast.error("Failed to save content");
-        }
-      }
-
-      // Update article with file paths if files were uploaded
-      if (
-        savedArticleId &&
-        (updatedImagePath !== image || updatedContentPath !== content)
-      ) {
+      // Update article with file path if an image was uploaded
+      if (savedArticleId && updatedImagePath !== image) {
         await updateArticle.mutateAsync({
           id: savedArticleId,
           ...articleData,
           image: updatedImagePath,
-          content: updatedContentPath,
         });
       }
 
@@ -194,7 +138,6 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
       const stale = previousKeys.filter(
         (key) =>
           key !== updatedImagePath &&
-          key !== updatedContentPath &&
           key !== (ogImage || updatedImagePath),
       );
       if (stale.length) await apiDeleteFiles(stale).catch(() => {});
@@ -226,9 +169,23 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
     ogImage,
   };
 
+  const isSubmitting =
+    createArticle.isPending || updateArticle.isPending || isUploading;
+  const submitLabel = isUploading
+    ? "Uploading..."
+    : createArticle.isPending || updateArticle.isPending
+      ? "Saving..."
+      : isEdit
+        ? "Update Article"
+        : "Create Article";
+  const slugPreview = `/article/${slug || "your-slug"}`;
+
   const state: ArticleFormState = {
     isEdit: Boolean(isEdit),
     isLoading,
+    isSubmitting,
+    submitLabel,
+    slugPreview,
     setTitle,
     setSlug,
     setExcerpt,
@@ -249,8 +206,6 @@ export const useArticleFormPage = (): UseArticleFormHooks => {
   const handlers: ArticleFormHandlers = {
     handleTitleChange,
     handleSubmit,
-    createArticle,
-    updateArticle,
   };
 
   return { data, state, handlers };

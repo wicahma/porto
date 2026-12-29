@@ -63,8 +63,12 @@ export const useDashboardPage = () => {
     },
   ];
 
+  const handleMetricClick = (href: string) => {
+    router.push(href);
+  };
+
   return {
-    router,
+    handleMetricClick,
     metrics,
     quickActions,
   };

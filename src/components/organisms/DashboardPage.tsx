@@ -14,7 +14,7 @@ import { useDashboardPage } from "@/hooks/pages/use-dashboard-page";
 import { RenderIf } from "@/utils/helper/render-if";
 
 const DashboardPage = () => {
-  const { router, metrics, quickActions } = useDashboardPage();
+  const { handleMetricClick, metrics, quickActions } = useDashboardPage();
 
   return (
     <div className="min-h-screen bg-linear-to-br from-neutral-950 via-neutral-900 to-neutral-950 p-8">
@@ -33,7 +33,7 @@ const DashboardPage = () => {
               <Card
                 key={metric.title}
                 className="border-neutral-800 bg-neutral-900/50 backdrop-blur hover:bg-neutral-900/70 transition-all cursor-pointer group"
-                onClick={() => router.push(metric.href)}
+                onClick={() => handleMetricClick(metric.href)}
               >
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium text-neutral-400">

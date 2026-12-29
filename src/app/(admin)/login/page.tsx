@@ -1,20 +1,20 @@
 import LoginPage from "@/components/organisms/LoginPage";
-import { vals } from "@/constants/val";
-import { notFound } from "next/navigation";
+import { loginErrorMessage } from "@/utils/helper/auth";
+
+export const metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const page = async ({
   searchParams,
 }: {
-  searchParams: Promise<{ key?: string; error?: string; message?: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) => {
   const sp = await searchParams;
-  const resolvedVal = await vals();
-
-  if (sp.key !== resolvedVal.adminSecretKey) {
-    return notFound();
-  }
-
-  return <LoginPage error={sp.error} errorMessage={sp.message} />;
+  return <LoginPage errorMessage={loginErrorMessage(sp.error)} />;
 };
 
 export default page;

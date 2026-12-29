@@ -43,4 +43,31 @@ export interface JobFormData {
   start_date: string;
   end_date?: string;
   is_current: boolean;
+  periodLabel?: string;
+}
+
+export interface ExperienceDetailJob {
+  id?: string;
+  position?: string;
+  employment_type?: string;
+  description?: string;
+  competency?: string[];
+  start_date?: string;
+  end_date?: string;
+  is_current?: boolean;
+}
+
+export interface ExperienceDetailData {
+  id?: string;
+  company?: string;
+  location?: string;
+  total_duration?: string;
+  tags?: string[];
+  logo?: string;
+  is_current?: boolean;
+  jobs?: ExperienceDetailJob[];
+}
+
+export interface ExperienceWithJobs extends Experience {
+  jobs: ExperienceJob[];
 }

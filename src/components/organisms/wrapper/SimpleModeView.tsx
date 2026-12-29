@@ -4,7 +4,7 @@ import mePortrait from "@/assets/image/me-transparent.png";
 import Hello from "@/assets/svg/hello";
 import StarGede from "@/assets/svg/star-gede";
 import Breadcrumb from "@/components/molecules/header/Breadcrumb";
-import Infographic from "@/components/molecules/header/Infograpnic";
+import Infographic from "@/components/molecules/header/Infographic";
 import ButtonsLeft from "@/components/atoms/buttons/ButtonsLeft";
 import Socials from "@/components/molecules/Socials";
 import SimpleArticleList from "@/components/molecules/article/SimpleArticleList";

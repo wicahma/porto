@@ -3,14 +3,17 @@ import {
   useProject,
   useUpdateProject,
 } from "@/hooks/queries/project.wrapper";
-import { ProjectFormData } from "@/interface/pages/project-form.interface";
+import {
+  ProjectFormData,
+  ProjectFormHook,
+} from "@/interface/pages/project-form.interface";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { apiUploadFile, apiDeleteFiles } from "@/lib/api/storage.api";
 import { collectStorageKeys } from "@/utils/helper/storage";
 
-export const useProjectFormPage = () => {
+export const useProjectFormPage = (): ProjectFormHook => {
   const router = useRouter();
   const params = useParams();
   const isEdit = params?.id && params.id !== "new";
@@ -142,6 +145,43 @@ export const useProjectFormPage = () => {
     }
   };
 
+  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setTitle(e.target.value);
+  };
+  const handleDescriptionChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>,
+  ) => {
+    setDescription(e.target.value);
+  };
+  const handleProblemChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setProblem(e.target.value);
+  };
+  const handleSolutionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setSolution(e.target.value);
+  };
+  const handleImageChange = (file: File | null) => {
+    setImageFile(file);
+  };
+  const handleTagsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setTags(e.target.value);
+  };
+  const handleYearChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setYear(e.target.value);
+  };
+  const handleLinkChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLink(e.target.value);
+  };
+
+  const isSubmitting =
+    createProject.isPending || updateProject.isPending || isUploading;
+  const submitLabel = isSubmitting
+    ? isUploading
+      ? "Uploading..."
+      : "Saving..."
+    : isEdit
+      ? "Update Project"
+      : "Create Project";
+
   return {
     data: {
       title,
@@ -154,25 +194,23 @@ export const useProjectFormPage = () => {
       link,
     },
     state: {
-      setTitle,
-      setDescription,
-      setProblem,
-      setSolution,
-      setImage,
-      setTags,
-      setYear,
-      setLink,
-      isEdit,
+      isEdit: Boolean(isEdit),
       isLoading,
-      imageFile,
-      setImageFile,
-      isUploading,
+      isSubmitting,
+      submitLabel,
+      imageFieldValue: imageFile || image,
+      isImageRequired: !image,
     },
     handlers: {
-      createProject,
-      updateProject,
       handleSubmit,
-      validateForm,
+      handleTitleChange,
+      handleDescriptionChange,
+      handleProblemChange,
+      handleSolutionChange,
+      handleImageChange,
+      handleTagsChange,
+      handleYearChange,
+      handleLinkChange,
     },
   };
 };

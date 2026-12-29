@@ -79,9 +79,7 @@ const ArticlesPageContent = () => {
                     /{article.slug}
                   </TableCell>
                   <TableCell className="text-neutral-400">
-                    {article.created_at
-                      ? new Date(article.created_at).toLocaleDateString()
-                      : "N/A"}
+                    {article.createdLabel}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">

@@ -1,7 +1,7 @@
 "use server";
 
 import { APIBaseResponse } from "@/interface/global/api.interface";
-import { satellite } from "@/config/api.config";
+import { apiRequest } from "@/lib/server/api-client";
 
 const BASE_PATH = "/api/articles";
 
@@ -18,33 +18,41 @@ export const apiGetArticles = async (
   search = "",
   category = "",
 ): Promise<APIBaseResponse<IArticleListResponse>> => {
-  const params: Record<string, string | number> = { page, limit };
-  if (search) params.search = search;
-  if (category && category !== "All") params.category = category;
-
-  const res = await satellite.get(BASE_PATH, { params });
-  return res.data;
+  const query: Record<string, string | number> = { page, limit };
+  if (search) query.search = search;
+  if (category && category !== "All") query.category = category;
+  return apiRequest<IArticleListResponse>({
+    method: "GET",
+    path: BASE_PATH,
+    query,
+  });
 };
 
 export const apiGetArticleCategories = async (): Promise<
   APIBaseResponse<string[]>
 > => {
-  const res = await satellite.get(`${BASE_PATH}/categories`);
-  return res.data;
+  return apiRequest<string[]>({
+    method: "GET",
+    path: `${BASE_PATH}/categories`,
+  });
 };
 
 export const apiGetArticleById = async (
   id: string,
 ): Promise<APIBaseResponse<any>> => {
-  const res = await satellite.get(`${BASE_PATH}/${id}`);
-  return res.data;
+  return apiRequest<any>({
+    method: "GET",
+    path: `${BASE_PATH}/${encodeURIComponent(id)}`,
+  });
 };
 
 export const apiGetArticleBySlug = async (
   slug: string,
 ): Promise<APIBaseResponse<any>> => {
-  const res = await satellite.get(`${BASE_PATH}/slug/${slug}`);
-  return res.data;
+  return apiRequest<any>({
+    method: "GET",
+    path: `${BASE_PATH}/slug/${encodeURIComponent(slug)}`,
+  });
 };
 
 export const apiGetRelatedArticles = async (
@@ -52,37 +60,51 @@ export const apiGetRelatedArticles = async (
   category: string,
   limit = 5,
 ): Promise<APIBaseResponse<any[]>> => {
-  const res = await satellite.get(`${BASE_PATH}/related/${id}?limit=${limit}`, {
-    params: { category },
+  return apiRequest<any[]>({
+    method: "GET",
+    path: `${BASE_PATH}/related/${encodeURIComponent(id)}`,
+    query: { limit, category },
   });
-  return res.data;
 };
 
 export const apiCreateArticle = async (
   body: any,
 ): Promise<APIBaseResponse<any>> => {
-  const res = await satellite.post(`${BASE_PATH}`, body);
-  return res.data;
+  return apiRequest<any>({
+    method: "POST",
+    path: BASE_PATH,
+    json: body,
+    withSession: true,
+  });
 };
 
 export const apiUpdateArticle = async (
   id: string,
   body: any,
 ): Promise<APIBaseResponse<any>> => {
-  const res = await satellite.put(`${BASE_PATH}/${id}`, body);
-  return res.data;
+  return apiRequest<any>({
+    method: "PUT",
+    path: `${BASE_PATH}/${encodeURIComponent(id)}`,
+    json: body,
+    withSession: true,
+  });
 };
 
 export const apiDeleteArticle = async (
   id: string,
 ): Promise<APIBaseResponse<null>> => {
-  const res = await satellite.delete(`${BASE_PATH}/${id}`);
-  return res.data;
+  return apiRequest<null>({
+    method: "DELETE",
+    path: `${BASE_PATH}/${encodeURIComponent(id)}`,
+    withSession: true,
+  });
 };
 
 export const apiGetArticleCount = async (): Promise<
   APIBaseResponse<{ count: number }>
 > => {
-  const res = await satellite.get(`${BASE_PATH}/count`);
-  return res.data;
+  return apiRequest<{ count: number }>({
+    method: "GET",
+    path: `${BASE_PATH}/count`,
+  });
 };

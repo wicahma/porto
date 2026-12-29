@@ -1,7 +1,7 @@
 "use server";
 
 import { APIBaseResponse } from "@/interface/global/api.interface";
-import { satellite } from "@/config/api.config";
+import { apiRequest } from "@/lib/server/api-client";
 
 export const apiUploadFile = async (
   folder: string,
@@ -10,13 +10,21 @@ export const apiUploadFile = async (
   const form = new FormData();
   form.append("folder", folder);
   form.append("file", file);
-  const res = await satellite.post("/api/storage/upload", form);
-  return res.data;
+  return apiRequest<{ path: string }>({
+    method: "POST",
+    path: "/api/storage/upload",
+    form,
+    withSession: true,
+  });
 };
 
 export const apiDeleteFiles = async (
   paths: string[],
 ): Promise<APIBaseResponse<{ message: string }>> => {
-  const res = await satellite.delete("/api/storage", { data: { paths } });
-  return res.data;
+  return apiRequest<{ message: string }>({
+    method: "DELETE",
+    path: "/api/storage",
+    json: { paths },
+    withSession: true,
+  });
 };

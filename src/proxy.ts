@@ -1,35 +1,44 @@
 import { NextResponse, ProxyConfig, type NextRequest } from "next/server";
+import {
+  openSession,
+  sealSession,
+  SESSION_COOKIE,
+  SESSION_COOKIE_OPTIONS,
+} from "@/lib/server/session";
+import { refreshSession } from "@/lib/server/session-refresh";
 
 export default async function proxy(request: NextRequest) {
-  const adminSecretKey = process.env.NEXT_PUBLIC_ADMIN_SECRET_KEY;
+  const session = openSession(request.cookies.get(SESSION_COOKIE)?.value);
+  if (!session) {
+    return NextResponse.redirect(new URL("/not-found", request.url));
+  }
 
-  if (request.nextUrl.pathname.startsWith("/admin")) {
-    if (request.nextUrl.pathname === "/admin/login") {
-      const key = request.nextUrl.searchParams.get("key");
-      if (!key || key !== adminSecretKey) {
-        return NextResponse.redirect(new URL("/not-found", request.url));
-      }
-
-      const token = request.cookies.get("porto_access_token")?.value;
-      if (token) {
-        return NextResponse.redirect(new URL("/admin/dashboard", request.url));
-      }
-
-      return NextResponse.next();
+  const now = Math.floor(Date.now() / 1000);
+  if (session.accessExpiresAt - now < 60) {
+    const refreshed = await refreshSession(session.refreshToken);
+    if (!refreshed) {
+      const response = NextResponse.redirect(
+        new URL("/not-found", request.url),
+      );
+      response.cookies.set(SESSION_COOKIE, "", {
+        ...SESSION_COOKIE_OPTIONS,
+        maxAge: 0,
+      });
+      return response;
     }
 
-    const token = request.cookies.get("porto_access_token")?.value;
-    if (!token) {
-      return NextResponse.redirect(new URL("/not-found", request.url));
-    }
+    const sealed = sealSession(refreshed);
+    request.cookies.set(SESSION_COOKIE, sealed);
+    const response = NextResponse.next({
+      request: { headers: request.headers },
+    });
+    response.cookies.set(SESSION_COOKIE, sealed, SESSION_COOKIE_OPTIONS);
+    return response;
   }
 
   return NextResponse.next();
 }
 
 export const config: ProxyConfig = {
-  matcher: [
-    "/admin/:path*",
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/admin/:path*"],
 };

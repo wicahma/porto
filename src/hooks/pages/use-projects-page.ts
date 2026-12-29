@@ -60,10 +60,10 @@ export const useProjectsPage = () => {
     state: {
       setDeleteId,
       setPage,
+      isDeleting: deleteProject.isPending,
     },
     handlers: {
       handleDelete,
-      deleteProject,
     },
   };
 };

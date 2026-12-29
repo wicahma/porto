@@ -16,6 +16,9 @@ export interface ArticleFormData {
 export interface ArticleFormState {
   isEdit: boolean;
   isLoading: boolean;
+  isSubmitting: boolean;
+  submitLabel: string;
+  slugPreview: string;
   setTitle: (value: string) => void;
   setSlug: (value: string) => void;
   setExcerpt: (value: string) => void;
@@ -36,8 +39,6 @@ export interface ArticleFormState {
 export interface ArticleFormHandlers {
   handleTitleChange: (value: string) => void;
   handleSubmit: (e: React.FormEvent) => Promise<void>;
-  createArticle: any;
-  updateArticle: any;
 }
 
 export interface UseArticleFormHooks {

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -16,12 +17,12 @@ export default function NotFound() {
         <p className="text-neutral-400 mb-8">
           The article you're looking for doesn't exist or has been removed.
         </p>
-        <a
+        <Link
           href="/"
           className="inline-block px-6 py-3 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors"
         >
           Back to Home
-        </a>
+        </Link>
       </div>
     </div>
   );

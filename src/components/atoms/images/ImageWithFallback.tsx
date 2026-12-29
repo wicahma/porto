@@ -4,7 +4,9 @@
 import { cn } from "@/utils/helper/cn";
 import { ImageOff } from "lucide-react";
 import Image, { ImageProps } from "next/image";
-import React, { useEffect, useState } from "react";
+import React from "react";
+import { useImagePlaceholder } from "@/hooks/ui/use-image-placeholder";
+import { useSmartImage, useSmartNextImage } from "@/hooks/ui/use-smart-image";
 
 /**
  * Shared image fallback layer.
@@ -15,24 +17,6 @@ import React, { useEffect, useState } from "react";
  * design rather than as a missing asset.
  */
 
-/** Stable per-image variant so two placeholders never animate in lockstep. */
-const hashSeed = (seed: string): number => {
-  let hash = 2166136261;
-  for (let index = 0; index < seed.length; index += 1) {
-    hash ^= seed.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-};
-
-const fallbackVars = (seed: string): React.CSSProperties => {
-  const hash = hashSeed(seed);
-  return {
-    "--fb-duration": `${8 + (hash % 6)}s`,
-    "--fb-level": `${34 + ((hash >>> 3) % 16)}%`,
-  } as React.CSSProperties;
-};
-
 /**
  * Water plate used in place of a missing or broken image.
  * Mirrors the 404 fill: two drifting wave bands behind a signal-off glyph.
@@ -41,49 +25,53 @@ export const ImagePlaceholder: React.FC<{
   className?: string;
   label?: string;
   style?: React.CSSProperties;
-}> = ({ className, label, style }) => (
-  <span
-    {...(label
-      ? { role: "img", "aria-label": label }
-      : { "aria-hidden": true as const })}
-    data-image-placeholder="true"
-    style={{ ...fallbackVars(label ?? "image"), ...style }}
-    className={cn("image-fallback", className)}
-  >
-    <span aria-hidden="true" className="image-fallback__tank">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 200 40"
-        preserveAspectRatio="none"
-        className="image-fallback__waves image-fallback__waves--slow"
-      >
-        <path
-          d="M0 18 Q25 34 50 18 T100 18 T150 18 T200 18 V40 H0 Z"
-          fill="var(--blue-strong)"
-          fillOpacity="0.6"
-        />
-      </svg>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 200 40"
-        preserveAspectRatio="none"
-        className="image-fallback__waves"
-      >
-        <path
-          d="M0 18 Q25 2 50 18 T100 18 T150 18 T200 18 V40 H0 Z"
-          fill="var(--blue)"
-          fillOpacity="0.3"
-        />
-      </svg>
-    </span>
+}> = ({ className, label, style }) => {
+  const placeholderStyle = useImagePlaceholder(label, style);
 
-    <ImageOff
-      aria-hidden="true"
-      strokeWidth={1.5}
-      className="image-fallback__icon relative z-10 h-1/4 max-h-8 min-h-4 w-1/4 min-w-4 max-w-8"
-    />
-  </span>
-);
+  return (
+    <span
+      {...(label
+        ? { role: "img", "aria-label": label }
+        : { "aria-hidden": true as const })}
+      data-image-placeholder="true"
+      style={placeholderStyle}
+      className={cn("image-fallback", className)}
+    >
+      <span aria-hidden="true" className="image-fallback__tank">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 200 40"
+          preserveAspectRatio="none"
+          className="image-fallback__waves image-fallback__waves--slow"
+        >
+          <path
+            d="M0 18 Q25 34 50 18 T100 18 T150 18 T200 18 V40 H0 Z"
+            fill="var(--blue-strong)"
+            fillOpacity="0.6"
+          />
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 200 40"
+          preserveAspectRatio="none"
+          className="image-fallback__waves"
+        >
+          <path
+            d="M0 18 Q25 2 50 18 T100 18 T150 18 T200 18 V40 H0 Z"
+            fill="var(--blue)"
+            fillOpacity="0.3"
+          />
+        </svg>
+      </span>
+
+      <ImageOff
+        aria-hidden="true"
+        strokeWidth={1.5}
+        className="image-fallback__icon relative z-10 h-1/4 max-h-8 min-h-4 w-1/4 min-w-4 max-w-8"
+      />
+    </span>
+  );
+};
 
 export interface SmartImageProps extends Omit<
   React.ImgHTMLAttributes<HTMLImageElement>,
@@ -102,14 +90,9 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   onError,
   ...props
 }) => {
-  const [failed, setFailed] = useState(false);
-  const url = typeof src === "string" ? src.trim() : "";
+  const { url, showFallback, handleError } = useSmartImage(src, onError);
 
-  useEffect(() => {
-    setFailed(false);
-  }, [url]);
-
-  if (!url || failed) {
+  if (showFallback) {
     return (
       <ImagePlaceholder
         label={fallbackLabel ?? (alt || undefined)}
@@ -123,10 +106,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
       src={url}
       alt={alt}
       className={className}
-      onError={(event) => {
-        setFailed(true);
-        onError?.(event);
-      }}
+      onError={handleError}
       {...props}
     />
   );
@@ -151,22 +131,18 @@ export const SmartNextImage: React.FC<SmartNextImageProps> = ({
   fallbackLabel,
   ...props
 }) => {
-  const [failed, setFailed] = useState(false);
+  const { showFallback, fallbackSize, handleError } = useSmartNextImage({
+    src,
+    fill,
+    width,
+    height,
+  });
 
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
-
-  if (!src || failed) {
-    const size =
-      !fill && typeof width === "number" && typeof height === "number"
-        ? { width, height }
-        : undefined;
-
+  if (!src || showFallback) {
     return (
       <ImagePlaceholder
         label={fallbackLabel ?? (alt || undefined)}
-        style={size}
+        style={fallbackSize}
         className={cn(
           fill ? "absolute inset-0 h-full w-full" : undefined,
           className,
@@ -183,7 +159,7 @@ export const SmartNextImage: React.FC<SmartNextImageProps> = ({
       fill={fill}
       width={width}
       height={height}
-      onError={() => setFailed(true)}
+      onError={handleError}
       {...props}
     />
   );

@@ -1,7 +1,8 @@
 import { IChipProps } from "@/interface/atoms/chip";
+import { useChip } from "@/hooks/ui/use-chip";
 import { cn } from "@/utils/helper/cn";
-import { m, SpringOptions, useSpring } from "motion/react";
-import React, { useEffect } from "react";
+import { m } from "motion/react";
+import React from "react";
 
 const Chip: React.FC<IChipProps> = ({
   children,
@@ -9,58 +10,21 @@ const Chip: React.FC<IChipProps> = ({
   setActive,
   childClassName,
   activeColor = "bg-orange-400",
-  ...props
+  motioncomp,
+  className,
+  onClick,
+  ...inputProps
 }) => {
-  const springOpt: SpringOptions = {
-    duration: 1500,
-    stiffness: 300,
-    damping: 50,
-    restSpeed: 100,
-  };
-
-  const left = useSpring(0, springOpt);
-  const top = useSpring(0, springOpt);
-  const radius = useSpring(0, springOpt);
-
-  const handleOnClick: React.MouseEventHandler<HTMLInputElement> = (e) => {
-    props.onClick?.(e);
-    const rect = e.currentTarget.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
-
-    if (e.currentTarget.checked) {
-      const xRect = e.clientX - rect.x - w / 2;
-      const yRect = e.clientY - rect.y - h / 2;
-      left.set(xRect);
-      top.set(yRect);
-      radius.set(w * 2);
-    } else {
-      radius.set(0);
-    }
-  };
-
-  useEffect(() => {
-    if (active) {
-      left.set(0);
-      top.set(0);
-      radius.set(200);
-    } else {
-      radius.set(0);
-    }
-  }, [active, left, top, radius]);
-
-  useEffect(() => {
-    return () => {
-      left.destroy();
-      top.destroy();
-      radius.destroy();
-    };
-  }, []);
+  const { left, top, radius, handleClick, handleChange } = useChip({
+    active,
+    setActive,
+    onClick,
+  });
 
   return (
     <m.div
       className="relative overflow-hidden border border-[var(--line)] bg-[var(--ink-800)] font-mono text-[11px] uppercase tracking-[0.12em] w-fit px-4 h-[32px] flex items-center justify-center rounded-none"
-      {...props.motioncomp}
+      {...motioncomp}
     >
       <m.div
         style={{
@@ -71,16 +35,15 @@ const Chip: React.FC<IChipProps> = ({
         className={cn("aspect-square absolute rounded-full", activeColor)}
       />
       <input
-        {...props}
+        {...inputProps}
         type="checkbox"
         className={cn(
-          props.className,
+          className,
           "cursor-pointer absolute top-0 left-0 w-full h-full opacity-0"
         )}
         checked={active}
-        onClick={handleOnClick}
-        onChange={(e) => setActive(e.target.checked)}
-        children={undefined}
+        onClick={handleClick}
+        onChange={handleChange}
       />
       <div
         className={cn(

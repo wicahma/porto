@@ -1,8 +1,8 @@
-import { Experience } from "@/interface/entities/experience.interface";
+import { ExperienceWithJobs } from "@/interface/entities/experience.interface";
 
 export interface ExperiencesPageHook {
   data: {
-    experiences: Experience[];
+    experiences: ExperienceWithJobs[];
     count: number;
     page: number;
     totalPages: number;

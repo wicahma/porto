@@ -32,8 +32,8 @@ import { Pagination } from "@/components/atoms/pagination/Pagination";
 const ProjectsPageContent = () => {
   const hooks = useProjectsPage();
   const { projects, count, page, totalPages, isLoading, deleteId } = hooks.data;
-  const { setDeleteId, setPage } = hooks.state;
-  const { handleDelete, deleteProject } = hooks.handlers;
+  const { setDeleteId, setPage, isDeleting } = hooks.state;
+  const { handleDelete } = hooks.handlers;
 
   return (
     <div className="min-h-screen bg-linear-to-br from-neutral-950 via-neutral-900 to-neutral-950 p-8">
@@ -82,7 +82,6 @@ const ProjectsPageContent = () => {
                     <ProjectRow
                       key={project.id}
                       project={project}
-                      onEdit={() => setDeleteId(null)}
                       onDelete={setDeleteId}
                     />
                   ))}
@@ -128,9 +127,9 @@ const ProjectsPageContent = () => {
               <Button
                 onClick={handleDelete}
                 className="bg-red-600 hover:bg-red-700"
-                disabled={deleteProject.isPending}
+                disabled={isDeleting}
               >
-                {deleteProject.isPending ? "Deleting..." : "Delete"}
+                {isDeleting ? "Deleting..." : "Delete"}
               </Button>
             </DialogFooter>
           </DialogContent>

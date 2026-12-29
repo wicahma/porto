@@ -17,6 +17,7 @@ steps:
       - export npm_config_cache="/home/diama/ci-caches/npm"
       - set -a; . /home/diama/repos/personal-porto/porto/.env.local; set +a
       - npm install --legacy-peer-deps
+      - npm run lint
       - npm run build
 
   - name: deploy-homelab

@@ -1,40 +1,105 @@
-import { NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { NextResponse, type NextRequest } from "next/server";
+import { backendFetch } from "@/lib/server/backend-fetch";
+import {
+  OAUTH_STATE_COOKIE,
+  OAUTH_STATE_COOKIE_OPTIONS,
+} from "@/lib/server/oauth-state";
+import {
+  sealSession,
+  SESSION_COOKIE,
+  SESSION_COOKIE_OPTIONS,
+} from "@/lib/server/session";
+import { siteUrl } from "@/utils/helper/site-url";
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const accessToken = searchParams.get("access_token");
-  const refreshToken = searchParams.get("refresh_token");
-  const error = searchParams.get("error");
+function statesMatch(
+  leftValue: string | undefined,
+  rightValue: string | undefined,
+): boolean {
+  if (!leftValue || !rightValue) return false;
+  const left = Buffer.from(leftValue);
+  const right = Buffer.from(rightValue);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
 
-  if (error) {
-    const url = new URL("/admin/login", origin);
-    url.searchParams.set("error", error);
-    return NextResponse.redirect(url);
+function redirectWithClearedState(
+  request: NextRequest,
+  path: string,
+): NextResponse {
+  const response = NextResponse.redirect(siteUrl(path, request));
+  response.cookies.set(OAUTH_STATE_COOKIE, "", {
+    ...OAUTH_STATE_COOKIE_OPTIONS,
+    maxAge: 0,
+  });
+  return response;
+}
+
+export async function GET(request: NextRequest) {
+  const url = new URL(request.url);
+
+  if (url.searchParams.get("error")) {
+    return redirectWithClearedState(request, "/login?error=oauth_failed");
   }
 
-  if (!accessToken || !refreshToken) {
-    return NextResponse.redirect(
-      new URL("/admin/login?error=no_token", origin),
+  const state = url.searchParams.get("state") ?? undefined;
+  const savedState = request.cookies.get(OAUTH_STATE_COOKIE)?.value;
+  if (!statesMatch(state, savedState)) {
+    return redirectWithClearedState(
+      request,
+      "/login?error=state_mismatch",
     );
   }
 
-  const response = NextResponse.redirect(new URL("/admin/dashboard", origin));
-  const secure = process.env.NODE_ENV === "production";
+  const code = url.searchParams.get("code") ?? "";
+  let failure = "oauth_failed";
 
-  response.cookies.set("porto_access_token", accessToken, {
-    path: "/",
-    maxAge: 900,
-    httpOnly: false,
-    sameSite: "lax",
-    secure,
-  });
-  response.cookies.set("porto_refresh_token", refreshToken, {
-    path: "/",
-    maxAge: 7 * 24 * 3600,
-    httpOnly: true,
-    sameSite: "lax",
-    secure,
-  });
+  try {
+    const response = await backendFetch({
+      method: "POST",
+      path: "/api/auth/github/exchange",
+      body: new TextEncoder().encode(JSON.stringify({ code })),
+      contentType: "application/json",
+    });
 
-  return response;
+    if (response.status === 401) {
+      failure = "unauthorized";
+    } else if (response.ok) {
+      const body = (await response.json()) as {
+        data?: {
+          access_token?: string;
+          refresh_token?: string;
+          expires_at?: string;
+        };
+      };
+      const accessToken = body.data?.access_token;
+      const refreshToken = body.data?.refresh_token;
+      const expiresAt = body.data?.expires_at
+        ? Date.parse(body.data.expires_at)
+        : Number.NaN;
+      if (
+        accessToken &&
+        refreshToken &&
+        Number.isFinite(expiresAt)
+      ) {
+        const sealed = sealSession({
+          accessToken,
+          refreshToken,
+          accessExpiresAt: Math.floor(expiresAt / 1000),
+        });
+        const redirect = NextResponse.redirect(
+          siteUrl("/admin/dashboard", request),
+        );
+        redirect.cookies.set(SESSION_COOKIE, sealed, SESSION_COOKIE_OPTIONS);
+        redirect.cookies.set(OAUTH_STATE_COOKIE, "", {
+          ...OAUTH_STATE_COOKIE_OPTIONS,
+          maxAge: 0,
+        });
+        return redirect;
+      }
+    }
+  } catch {
+    failure = "oauth_failed";
+  }
+
+  return redirectWithClearedState(request, `/login?error=${failure}`);
 }

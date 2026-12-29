@@ -3,7 +3,6 @@ import { Open_Sans } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/organisms/wrapper/Providers";
 import { ViewTransitions } from "next-view-transitions";
-import { vals } from "@/constants/val";
 
 import Script from "next/script";
 
@@ -71,11 +70,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const resolvedVal: Partial<Awaited<ReturnType<typeof vals>>> = await vals();
-
-  // resolvedVal is now from the Go API; no Supabase cleanup needed
-  delete resolvedVal.email;
-
   return (
     <ViewTransitions>
       <html lang="en" className="dark">
@@ -87,7 +81,7 @@ export default async function RootLayout({
           />
         </head>
         <body className={`${openSans.variable} antialiased`}>
-          <Providers resolvedVal={resolvedVal}>{children}</Providers>
+          <Providers>{children}</Providers>
         </body>
       </html>
     </ViewTransitions>

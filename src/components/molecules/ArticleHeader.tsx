@@ -1,7 +1,7 @@
 "use client";
 
 import Breadcrumb from "@/components/molecules/header/Breadcrumb";
-import Infographic from "@/components/molecules/header/Infograpnic";
+import Infographic from "@/components/molecules/header/Infographic";
 import { m } from "motion/react";
 import React from "react";
 

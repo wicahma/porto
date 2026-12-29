@@ -2,58 +2,15 @@
 import { Chat } from "@/assets/svg/chat";
 import { Download } from "@/assets/svg/download";
 import ButtonBig from "@/components/atoms/buttons/ButtonBig";
-import { vals } from "@/constants/val";
-import { useExperiences } from "@/hooks/queries/experience.wrapper";
-import { useProjects } from "@/hooks/queries/project.wrapper";
-import { cn } from "@/utils/helper/cn";
-import { useState } from "react";
-import toast from "react-hot-toast";
+import { useButtonsLeft } from "@/hooks/ui/use-buttons-left";
 
 const ButtonsLeft = ({
   simpleView = false,
 }: Readonly<{
   simpleView?: boolean;
 }>) => {
-  const [isGenerating, setIsGenerating] = useState(false);
-
-  const { data: experiencesData } = useExperiences(1, 100);
-  const { data: projectsData } = useProjects(1, 100);
-
-  const handleDownloadCV = async () => {
-    try {
-      setIsGenerating(true);
-
-      const experiences = (experiencesData as any)?.experiences || [];
-      const projects = (projectsData as any)?.projects || [];
-
-      const { pdf } = await import("@react-pdf/renderer");
-      const CVDocument = (await import("@/components/molecules/pdf/CVDocument"))
-        .default;
-
-      const blob = await pdf(
-        <CVDocument experiences={experiences} projects={projects} />,
-      ).toBlob();
-
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "Teguh_Dwi_Cahya_Kusuma_CV.pdf";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      toast.success("CV downloaded successfully!");
-    } catch (error) {
-      toast.error("Failed to generate CV. Please try again.");
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const handleRedirectToEmail = async () => {
-    window.open(`mailto:${(await vals()).email}`, "_blank");
-  };
+  const { isGenerating, handleDownloadCV, handleRedirectToEmail } =
+    useButtonsLeft();
 
   if (simpleView) {
     return (

@@ -60,7 +60,6 @@ const ExperiencesPageContent = () => {
             <RenderIf condition={!isLoading && experiences.length > 0}>
               <ExperiencesTable
                 experiences={experiences}
-                onEdit={() => {}}
                 onDelete={setDeleteId}
               />
             </RenderIf>

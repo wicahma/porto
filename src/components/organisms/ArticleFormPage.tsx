@@ -43,11 +43,13 @@ export const ArticleFormPage = () => {
   const {
     isEdit,
     isLoading,
+    isSubmitting,
+    submitLabel,
+    slugPreview,
     setSlug,
     setExcerpt,
     setContent,
     setCategory,
-    setImage,
     setTags,
     setReadTime,
     setMetaTitle,
@@ -56,10 +58,8 @@ export const ArticleFormPage = () => {
     setOgImage,
     imageFile,
     setImageFile,
-    isUploading,
   } = hooks.state;
-  const { handleTitleChange, handleSubmit, createArticle, updateArticle } =
-    hooks.handlers;
+  const { handleTitleChange, handleSubmit } = hooks.handlers;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 p-8">
@@ -150,7 +150,7 @@ export const ArticleFormPage = () => {
                         placeholder="article-slug"
                       />
                       <p className="text-xs text-neutral-500">
-                        Preview: /article/{slug || "your-slug"}
+                        Preview: {slugPreview}
                       </p>
                     </div>
 
@@ -343,42 +343,10 @@ export const ArticleFormPage = () => {
               <Button
                 type="submit"
                 className="bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700"
-                disabled={
-                  createArticle.isPending ||
-                  updateArticle.isPending ||
-                  isUploading
-                }
+                disabled={isSubmitting}
               >
                 <Save className="mr-2 h-4 w-4" />
-                <RenderIf
-                  condition={
-                    createArticle.isPending ||
-                    updateArticle.isPending ||
-                    isUploading
-                  }
-                >
-                  {isUploading ? "Uploading..." : "Saving..."}
-                </RenderIf>
-                <RenderIf
-                  condition={
-                    !createArticle.isPending &&
-                    !updateArticle.isPending &&
-                    !isUploading &&
-                    isEdit
-                  }
-                >
-                  Update Article
-                </RenderIf>
-                <RenderIf
-                  condition={
-                    !createArticle.isPending &&
-                    !updateArticle.isPending &&
-                    !isUploading &&
-                    !isEdit
-                  }
-                >
-                  Create Article
-                </RenderIf>
+                {submitLabel}
               </Button>
             </div>
           </form>

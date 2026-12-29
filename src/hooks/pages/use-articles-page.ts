@@ -27,11 +27,7 @@ export const useArticlesPage = (): ArticlesPageHook => {
     try {
       await deleteArticle.mutateAsync(deleteId);
       if (target) {
-        const paths = collectStorageKeys(
-          target.image,
-          target.content,
-          target.og_image,
-        );
+        const paths = collectStorageKeys(target.image, target.og_image);
         if (paths.length) await apiDeleteFiles(paths).catch(() => {});
       }
       toast.success("Article deleted successfully!");
@@ -41,9 +37,16 @@ export const useArticlesPage = (): ArticlesPageHook => {
     }
   };
 
+  const articles = ((data as any)?.articles || []).map((article: any) => ({
+    ...article,
+    createdLabel: article.created_at
+      ? new Date(article.created_at).toLocaleDateString()
+      : "N/A",
+  }));
+
   return {
     data: {
-      articles: (data as any)?.articles || [],
+      articles,
       count: (data as any)?.total || 0,
       page: (data as any)?.page || page,
       totalPages,

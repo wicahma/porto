@@ -1,10 +1,8 @@
 "use client";
 import { GlobCursor } from "@/components/atoms/animations/GlobCursor";
 import LegoBackground from "@/components/background/LegoBackground";
-import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import { useMainLayout } from "@/hooks/ui/use-main-layout";
 import { ILayoutProps } from "@/interface/app/layout";
-import { cn } from "@/lib/utils";
-import { useParams, usePathname } from "next/navigation";
 import NextTopLoader from "nextjs-toploader";
 import React from "react";
 
@@ -14,28 +12,14 @@ import React from "react";
  * behaviour, and the shared gutters.
  */
 const Layout: React.FC<ILayoutProps> = ({ children }) => {
-  const params = useParams();
-  const pathname = usePathname();
-  const disableOnPathname = [`/article/${params.slug}`];
-  const isArticleDetail = pathname.startsWith("/article/");
-
-  const scrollRef = useSmoothScroll({
-    disableOnPathname,
-    disableOnMobile: false,
-  });
+  const { scrollRef, showBackground, contentClassName } = useMainLayout();
 
   return (
     <main className="relative isolate max-w-screen overflow-hidden">
-      {!isArticleDetail && <LegoBackground contentRef={scrollRef} />}
+      {showBackground && <LegoBackground contentRef={scrollRef} />}
       <NextTopLoader height={1} color="var(--ink-500)" />
       <GlobCursor />
-      <div
-        id="data"
-        className={cn(
-          "w-screen overflow-visible min-h-screen pb-24",
-          disableOnPathname.includes(pathname) ? "pt-12" : "pt-12 md:pt-20",
-        )}
-      >
+      <div id="data" className={contentClassName}>
         <div
           id="core-animation-component"
           ref={scrollRef}

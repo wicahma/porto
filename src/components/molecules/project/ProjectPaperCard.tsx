@@ -2,15 +2,8 @@
 
 import { ArrowUpRight } from "lucide-react";
 import React from "react";
-import { ProjectDetailData } from "./ProjectDetailDialog";
-
-export interface ProjectPaperCardProps {
-  project: ProjectDetailData;
-  index?: number;
-  variant?: "wide" | "compact" | "full";
-  tilt?: number;
-  onClick?: () => void;
-}
+import { useProjectPaperCard } from "@/hooks/ui/use-project-paper-card";
+import type { ProjectPaperCardProps } from "@/interface/molecules/project-detail";
 
 /**
  * Project plate with title, measurement rule,
@@ -18,24 +11,21 @@ export interface ProjectPaperCardProps {
  */
 export const ProjectPaperCard: React.FC<ProjectPaperCardProps> = ({
   project,
-  index = 0,
   variant = "full",
   tilt = 1,
   onClick,
 }) => {
-  const compact = variant === "compact";
+  const {
+    state: { tags, problemText, solutionText, openTitle },
+    handlers: { handleActivate, handleKeyDown, handleLinkClick },
+  } = useProjectPaperCard({ project, variant, onClick });
 
   return (
     <div
-      onClick={onClick}
+      onClick={handleActivate}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onClick?.();
-        }
-      }}
+      onKeyDown={handleKeyDown}
       className="group relative isolate flex h-full w-full cursor-pointer flex-col focus:outline-none"
     >
       {/* Underside plate, offset for the stacked-document read */}
@@ -61,8 +51,8 @@ export const ProjectPaperCard: React.FC<ProjectPaperCardProps> = ({
                   href={project.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  title={`Open ${project.title}`}
+                  onClick={handleLinkClick}
+                  title={openTitle}
                   className="shrink-0 border border-[var(--line)] p-2 text-neutral-400 transition-colors hover:border-[var(--signal)] hover:text-[var(--signal)]"
                 >
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -75,11 +65,7 @@ export const ProjectPaperCard: React.FC<ProjectPaperCardProps> = ({
             </h3>
 
             {project.description ? (
-              <p
-                className={`mt-2 text-xs leading-relaxed text-neutral-400 md:text-[13px] ${
-                  compact ? "line-clamp-2" : "line-clamp-2"
-                }`}
-              >
+              <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-neutral-400 md:text-[13px]">
                 {project.description}
               </p>
             ) : null}
@@ -89,11 +75,11 @@ export const ProjectPaperCard: React.FC<ProjectPaperCardProps> = ({
           <dl className="mt-4 grid grid-cols-[58px_1fr] gap-x-3 gap-y-1.5 border-t border-[var(--line-soft)] pt-3">
             <dt className="spec-label">Problem</dt>
             <dd className="truncate font-mono text-[11px] leading-relaxed text-neutral-400">
-              {project.problem ?? "—"}
+              {problemText}
             </dd>
             <dt className="spec-label">Solution</dt>
             <dd className="truncate font-mono text-[11px] leading-relaxed text-neutral-400">
-              {project.solution ?? "—"}
+              {solutionText}
             </dd>
           </dl>
         </div>
@@ -101,7 +87,7 @@ export const ProjectPaperCard: React.FC<ProjectPaperCardProps> = ({
         {/* Tags + affordance */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] pt-3">
           <div className="flex flex-wrap gap-1.5">
-            {(project.tags ?? []).slice(0, compact ? 3 : 4).map((tag) => (
+            {tags.map((tag) => (
               <span
                 key={tag}
                 className="border border-[var(--line)] px-1.5 py-0.5 font-mono text-[10px] leading-none text-neutral-400"

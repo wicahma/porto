@@ -3,8 +3,8 @@
 import Chip from "@/components/atoms/chips/Index";
 import { chipTransition, chipVariants } from "@/interface/atoms/chip";
 import { TChip } from "@/interface/app/experience";
+import { useChipGroup } from "@/hooks/ui/use-chip-group";
 import { AnimatePresence, domMax, LazyMotion } from "motion/react";
-import { useState } from "react";
 
 interface ChipGroupProps {
   initialChips: TChip[];
@@ -19,30 +19,10 @@ const ChipGroup: React.FC<ChipGroupProps> = ({
   multiSelect = false,
   onChipsChange,
 }) => {
-  const [chips, setChips] = useState<TChip[]>(initialChips);
-
-  const toggleChip = (id: number) => {
-    let updated: TChip[];
-
-    if (multiSelect) {
-      updated = chips.map((chip) =>
-        chip.id === id ? { ...chip, active: !chip.active } : chip
-      );
-    } else {
-      updated = chips.map((chip) => ({
-        ...chip,
-        active: chip.id === id,
-      }));
-    }
-
-    const sorted = [...updated].sort((a, b) => {
-      if (a.active === b.active) return 0;
-      return a.active ? -1 : 1;
-    });
-
-    setChips(sorted);
-    onChipsChange?.(sorted);
-  };
+  const {
+    data: { chips },
+    handlers: { toggleChip },
+  } = useChipGroup(initialChips, multiSelect, onChipsChange);
 
   return (
     <LazyMotion features={domMax} strict>
@@ -56,7 +36,7 @@ const ChipGroup: React.FC<ChipGroupProps> = ({
                 layout: true,
                 custom: { i },
                 style: {
-                  zIndex: chip.active ? 1 : 0,
+                  zIndex: chip.zIndex,
                 },
                 variants: chipVariants,
                 initial: "initial",

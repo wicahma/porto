@@ -10,34 +10,36 @@ import { Input } from "@/components/atoms/inputs/input";
 import { Label } from "@/components/atoms/inputs/label";
 import { Textarea } from "@/components/atoms/inputs/textarea";
 import { FileUpload } from "@/components/atoms/inputs/file-upload";
-import { useProjectFormPage } from "@/hooks/pages/use-project-form-page";
+import type { ProjectFormHook } from "@/interface/pages/project-form.interface";
 import { ArrowLeft, Save } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 
-const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
+const ProjectForm: React.FC<ProjectFormHook> = ({
   data,
   state,
   handlers,
 }) => {
-  const { title, description, problem, solution, image, tags, year, link } =
-    data;
+  const { title, description, problem, solution, tags, year, link } = data;
   const {
-    setTitle,
-    setDescription,
-    setProblem,
-    setSolution,
-    setImage,
-    setTags,
-    setYear,
-    setLink,
     isEdit,
     isLoading,
-    imageFile,
-    setImageFile,
-    isUploading,
+    isSubmitting,
+    submitLabel,
+    imageFieldValue,
+    isImageRequired,
   } = state;
-  const { handleSubmit, createProject, updateProject } = handlers;
+  const {
+    handleSubmit,
+    handleTitleChange,
+    handleDescriptionChange,
+    handleProblemChange,
+    handleSolutionChange,
+    handleImageChange,
+    handleTagsChange,
+    handleYearChange,
+    handleLinkChange,
+  } = handlers;
 
   if (isLoading && isEdit) {
     return (
@@ -88,7 +90,7 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
                 <Input
                   id="title"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={handleTitleChange}
                   required
                   className="bg-neutral-800 border-neutral-700 text-white"
                   placeholder="Enter project title"
@@ -102,7 +104,7 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
                 <Textarea
                   id="description"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={handleDescriptionChange}
                   required
                   className="bg-neutral-800 border-neutral-700 text-white"
                   placeholder="Brief description of the project"
@@ -118,7 +120,7 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
                   <Input
                     id="year"
                     value={year}
-                    onChange={(e) => setYear(e.target.value)}
+                    onChange={handleYearChange}
                     required
                     className="bg-neutral-800 border-neutral-700 text-white"
                     placeholder="2024"
@@ -131,7 +133,7 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
                   <Input
                     id="link"
                     value={link}
-                    onChange={(e) => setLink(e.target.value)}
+                    onChange={handleLinkChange}
                     className="bg-neutral-800 border-neutral-700 text-white"
                     placeholder="https://example.com"
                   />
@@ -141,11 +143,11 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
               <FileUpload
                 id="image"
                 label="Project Image"
-                value={imageFile || image}
-                onChange={setImageFile}
+                value={imageFieldValue}
+                onChange={handleImageChange}
                 accept="image/*"
                 maxSize={5}
-                required={!image}
+                required={isImageRequired}
                 description="Upload a project image (max 5MB)"
               />
 
@@ -160,7 +162,7 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
                 <Input
                   id="tags"
                   value={tags}
-                  onChange={(e) => setTags(e.target.value)}
+                  onChange={handleTagsChange}
                   className="bg-neutral-800 border-neutral-700 text-white"
                   placeholder="Next.js, TypeScript, Tailwind"
                 />
@@ -183,7 +185,7 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
                 <Textarea
                   id="problem"
                   value={problem}
-                  onChange={(e) => setProblem(e.target.value)}
+                  onChange={handleProblemChange}
                   className="bg-neutral-800 border-neutral-700 text-white"
                   placeholder="Describe the problem this project solves"
                   rows={4}
@@ -197,7 +199,7 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
                 <Textarea
                   id="solution"
                   value={solution}
-                  onChange={(e) => setSolution(e.target.value)}
+                  onChange={handleSolutionChange}
                   className="bg-neutral-800 border-neutral-700 text-white"
                   placeholder="Describe how this project solves the problem"
                   rows={4}
@@ -219,20 +221,10 @@ const ProjectForm: React.FC<ReturnType<typeof useProjectFormPage>> = ({
             <Button
               type="submit"
               className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700"
-              disabled={
-                createProject.isPending ||
-                updateProject.isPending ||
-                isUploading
-              }
+              disabled={isSubmitting}
             >
               <Save className="mr-2 h-4 w-4" />
-              {createProject.isPending || updateProject.isPending || isUploading
-                ? isUploading
-                  ? "Uploading..."
-                  : "Saving..."
-                : isEdit
-                  ? "Update Project"
-                  : "Create Project"}
+              {submitLabel}
             </Button>
           </div>
         </form>

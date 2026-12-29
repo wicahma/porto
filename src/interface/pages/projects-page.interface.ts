@@ -1,10 +1,4 @@
-export interface ProjectTableRow {
-  id: string;
-  title: string;
-  year: number;
-  tags: string[];
-  link?: string;
-}
+import type { ProjectTableRow } from "@/interface/molecules/project-row";
 
 export interface ProjectsPageData {
   projects: ProjectTableRow[];
@@ -18,11 +12,11 @@ export interface ProjectsPageData {
 export interface ProjectsPageState {
   setDeleteId: (id: string | null) => void;
   setPage: (page: number) => void;
+  isDeleting: boolean;
 }
 
 export interface ProjectsPageHandlers {
   handleDelete: () => Promise<void>;
-  deleteProject: any;
 }
 
 export interface UseProjectsPageHooks {

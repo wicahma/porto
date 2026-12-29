@@ -1,30 +1,10 @@
 "use client";
 
 import { SmartImage } from "@/components/atoms/images/ImageWithFallback";
-import { getStorageFileUrl } from "@/utils/helper/storage";
-import { TArticleRow } from "@/interface/entities/article.interface";
+import { useArticlePreviewCard } from "@/hooks/ui/use-article-preview-card";
+import type { ArticlePreviewCardProps } from "@/interface/molecules/article-preview-card";
 import { ArrowUpRight } from "lucide-react";
 import React from "react";
-
-export interface ArticlePreviewCardProps {
-  article: TArticleRow;
-  onOpen: (slug?: string) => void;
-}
-
-export const formatArticleDate = (dateStr?: string | null): string => {
-  if (!dateStr) return "27 Okt 2026";
-
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  } catch {
-    return dateStr;
-  }
-};
 
 /**
  * Borderless article card used on both the home summary and /article list.
@@ -34,11 +14,22 @@ export const ArticlePreviewCard: React.FC<ArticlePreviewCardProps> = ({
   article,
   onOpen,
 }) => {
-  const readTime = (article.read_time || "5").replace(/min read/gi, "").trim();
+  const {
+    data: {
+      imageUrl,
+      imageAlt,
+      title,
+      excerpt,
+      category,
+      readTimeLabel,
+      dateLabel,
+    },
+    handlers: { handleOpen },
+  } = useArticlePreviewCard(article, onOpen);
 
   return (
     <div
-      onClick={() => onOpen(article.slug)}
+      onClick={handleOpen}
       className="group flex cursor-pointer flex-col justify-between"
     >
       <div>
@@ -46,8 +37,8 @@ export const ArticlePreviewCard: React.FC<ArticlePreviewCardProps> = ({
         <div className="relative flex aspect-[466/252] w-full items-center justify-center overflow-hidden rounded-sm border border-[var(--line)] bg-[var(--ink-550)]">
           <SmartImage
             aria-hidden="true"
-            src={getStorageFileUrl(article.image)}
-            alt={article.title ?? "Article image"}
+            src={imageUrl}
+            alt={imageAlt}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
 
@@ -55,20 +46,20 @@ export const ArticlePreviewCard: React.FC<ArticlePreviewCardProps> = ({
         </div>
 
         <h3 className="mt-3.5 line-clamp-2 text-base font-bold leading-snug text-white transition-colors group-hover:text-[var(--signal)] md:text-lg">
-          {article.title}
+          {title}
         </h3>
 
-        {article.excerpt && (
+        {excerpt && (
           <p className="mt-1.5 line-clamp-2 text-xs font-normal leading-relaxed text-neutral-400">
-            {article.excerpt}
+            {excerpt}
           </p>
         )}
       </div>
 
       <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--line-soft)] pt-2">
-        <span className="spec-label">{article.category || "Tech"}</span>
+        <span className="spec-label">{category}</span>
         <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500">
-          {readTime} MIN · {formatArticleDate(article.created_at)}
+          {readTimeLabel} · {dateLabel}
         </span>
       </div>
     </div>

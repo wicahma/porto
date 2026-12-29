@@ -1,6 +1,6 @@
 import React, { SVGProps } from "react";
 
-const StarGede: React.FC<SVGProps<SVGSVGElement>> = (props) => (
+const StarGede: React.FC<SVGProps<SVGSVGElement>> = (_props) => (
   <svg
     width="41"
     height="41"

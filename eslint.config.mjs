@@ -1,88 +1,110 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
-import react from "eslint-plugin-react";
-import typescriptEslint from "@typescript-eslint/eslint-plugin";
-import globals from "globals";
-import tsParser from "@typescript-eslint/parser";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import js from "@eslint/js";
-import { FlatCompat } from "@eslint/eslintrc";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-    baseDirectory: __dirname,
-    recommendedConfig: js.configs.recommended,
-    allConfig: js.configs.all
+const MESSAGE =
+  "Move this logic into a hook under src/hooks (or src/lib/data for server components).";
+const REACT = [
+  "useState",
+  "useReducer",
+  "useEffect",
+  "useLayoutEffect",
+  "useInsertionEffect",
+  "useMemo",
+  "useCallback",
+  "useRef",
+  "useSyncExternalStore",
+  "useImperativeHandle",
+  "useTransition",
+  "useOptimistic",
+  "useActionState",
+];
+const VENDOR = [
+  "src/components/atoms/{tabs,table}.tsx",
+  "src/components/atoms/buttons/button.tsx",
+  "src/components/atoms/cards/card.tsx",
+  "src/components/atoms/chips/badge.tsx",
+  "src/components/atoms/inputs/{input,label,select,textarea}.tsx",
+  "src/components/atoms/popups/{alert,dialog}.tsx",
+];
+const restrict = (name, importNames) => ({
+  name,
+  importNames,
+  message: MESSAGE,
 });
 
-export default defineConfig([globalIgnores(["./node_modules/", "./dist/", "src/types"]), {
-    extends: [
-        ...nextCoreWebVitals,
-        ...nextTypescript,
-        ...compat.extends("eslint:recommended"),
-        ...compat.extends("plugin:react/recommended"),
-        ...compat.extends("plugin:@typescript-eslint/recommended")
-    ],
-
-    plugins: {
-        react,
-        "@typescript-eslint": typescriptEslint,
-    },
-
-    languageOptions: {
-        globals: {
-            ...globals.browser,
-        },
-
-        parser: tsParser,
-        ecmaVersion: "latest",
-        sourceType: "module",
-
-        parserOptions: {
-            ecmaFeatures: {
-                jsx: true,
-            },
-        },
-    },
-
+export default defineConfig([
+  globalIgnores([".next/**", "node_modules/**", "public/**", "next-env.d.ts"]),
+  ...nextVitals,
+  ...nextTypescript,
+  {
     rules: {
-        "@typescript-eslint/no-empty-function": "off",
-        "@typescript-eslint/no-explicit-any": "off",
-
-        "@typescript-eslint/no-unused-vars": ["error", {
-            varsIgnorePattern: "^_",
-            argsIgnorePattern: "^_",
-            caughtErrorsIgnorePattern: "^_",
-            destructuredArrayIgnorePattern: "^_",
-        }],
-
-        "@typescript-eslint/no-non-null-assertion": "off",
-        "@typescript-eslint/no-non-null-asserted-optional-chain": "off",
-
-        indent: ["off", 2, {
-            switchCase: 4,
-        }],
-
-        "linebreak-style": ["off", "unix"],
-        "no-console": "error",
-
-        "no-unused-vars": ["error", {
-            varsIgnorePattern: "^_",
-            argsIgnorePattern: "^_",
-            caughtErrorsIgnorePattern: "^_",
-            destructuredArrayIgnorePattern: "^_",
-        }],
-
-        "array-callback-return": "error",
-        semi: ["off", "never"],
-        "react/no-unescaped-entities": "off",
-        "react/react-in-jsx-scope": "off",
-        "react-hooks/exhaustive-deps": "off",
-        "react/no-unknown-property": "off",
-        "react/prop-types": "off",
-        "no-extra-boolean-cast": "off",
+      "no-console": ["error", { allow: ["error", "warn"] }],
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+      "react/no-unescaped-entities": "off",
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/refs": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/purity": "off",
+      "react-hooks/exhaustive-deps": "off",
     },
-}]);
+  },
+  {
+    files: ["src/components/**/*.tsx", "src/app/**/*.tsx"],
+    ignores: VENDOR,
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            restrict("react", REACT),
+            restrict("next/navigation", [
+              "useRouter",
+              "usePathname",
+              "useParams",
+              "useSearchParams",
+            ]),
+            restrict("motion/react", [
+              "useInView",
+              "useSpring",
+              "useMotionValue",
+              "useMotionTemplate",
+              "useTransform",
+              "useReducedMotion",
+              "useScroll",
+            ]),
+            restrict("@react-three/fiber", ["useFrame", "useThree"]),
+            restrict("@tanstack/react-query", [
+              "useQuery",
+              "useMutation",
+              "useQueryClient",
+            ]),
+            restrict("@tiptap/react", ["useEditor"]),
+          ],
+          patterns: [
+            {
+              group: ["@/hooks/queries/*", "@/lib/api/*", "@/lib/server/*"],
+              message: MESSAGE,
+            },
+          ],
+        },
+      ],
+      "no-restricted-properties": [
+        "error",
+        ...REACT.map((property) => ({
+          object: "React",
+          property,
+          message: MESSAGE,
+        })),
+      ],
+    },
+  },
+]);

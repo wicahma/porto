@@ -1,13 +1,12 @@
 "use client";
 
-import { StorageHtmlContent } from "@/components/atoms/content/StorageHtmlContent";
+import ArticleHtml from "@/components/atoms/content/ArticleHtml";
 import { SmartImage } from "@/components/atoms/images/ImageWithFallback";
-import { StorageImg } from "@/components/atoms/images/StorageImage";
 import ArticleFooter from "@/components/molecules/ArticleFooter";
 import ArticleHeader from "@/components/molecules/ArticleHeader";
 import ScrollableContainer from "@/components/organisms/wrapper/ScrollableContainer";
-import { formatArticleDate } from "@/components/molecules/article/ArticlePreviewCard";
 import { useArticlePage } from "@/hooks/pages/use-article-page";
+import type { Article, TArticleRow } from "@/interface/entities/article.interface";
 import { RenderIf } from "@/utils/helper/render-if";
 import Link from "next/link";
 
@@ -15,14 +14,11 @@ const ArticleDetailPage = ({
   article,
   related,
 }: Readonly<{
-  article: Record<string, any> | null;
-  related: any[];
+  article: Article | null;
+  related: TArticleRow[];
 }>) => {
-  const {
-    article: data,
-    relatedArticles,
-    formattedDate,
-  } = useArticlePage(article, related);
+  const { article: data, relatedArticles, coverUrl, dateLabel } =
+    useArticlePage(article, related);
 
   return (
     <ScrollableContainer className="h-screen relative rounded-2xl overflow-y-auto">
@@ -42,17 +38,17 @@ const ArticleDetailPage = ({
               {data?.category}
             </span>
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500">
-              {formatArticleDate(data?.created_at)} · {data?.read_time}
+              {dateLabel} · {data?.read_time}
             </span>
           </div>
         </div>
 
-        <RenderIf condition={Boolean(data?.image)}>
+        <RenderIf condition={Boolean(coverUrl)}>
           <div className="max-w-200 mx-auto mb-16">
             <div className="rounded-xl overflow-hidden shadow-2xl">
-              <StorageImg
-                src={data?.image}
-                alt={data?.title}
+              <SmartImage
+                src={coverUrl}
+                alt={data?.title ?? "Article image"}
                 className="w-full h-auto min-h-40 object-cover sm:min-h-56"
               />
             </div>
@@ -68,8 +64,8 @@ const ArticleDetailPage = ({
         </RenderIf>
 
         <div className="max-w-170 mx-auto">
-          <StorageHtmlContent
-            content={data?.content}
+          <ArticleHtml
+            html={data?.content ?? ""}
             className="prose prose-invert prose-lg md:prose-xl max-w-none
               prose-headings:text-white prose-headings:font-bold prose-headings:tracking-tight
               prose-h1:text-4xl prose-h1:mb-4 prose-h1:mt-12
@@ -111,17 +107,17 @@ const ArticleDetailPage = ({
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-300 mx-auto">
-            {relatedArticles.map((relatedItem: any) => (
+            {relatedArticles.map((relatedItem) => (
               <Link
                 key={relatedItem.id}
                 href={`/article/${relatedItem.slug}`}
                 className="group"
               >
                 <article className="border border-[var(--line)] bg-[var(--ink-850)] overflow-hidden transition-colors duration-300 hover:border-[var(--line-strong)]">
-                  <RenderIf condition={Boolean(relatedItem.image)}>
+                  <RenderIf condition={Boolean(relatedItem.coverUrl)}>
                     <div className="aspect-video overflow-hidden bg-neutral-800">
                       <SmartImage
-                        src={relatedItem.image}
+                        src={relatedItem.coverUrl}
                         alt={relatedItem.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />

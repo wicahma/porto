@@ -29,7 +29,6 @@ export function useCssColors(names: readonly string[]) {
     }
 
     setColors(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   return useMemo(

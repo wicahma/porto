@@ -1,4 +1,7 @@
+"use client";
+
 import { Button } from "@/components/atoms/buttons/button";
+import { usePagination } from "@/hooks/ui/use-pagination";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface PaginationProps {
@@ -16,7 +19,13 @@ export const Pagination = ({
   totalPages,
   onPageChange,
 }: PaginationProps) => {
-  if (totalPages <= 1) return null;
+  const { visible, canPrev, canNext, handlePrev, handleNext } = usePagination(
+    page,
+    totalPages,
+    onPageChange,
+  );
+
+  if (!visible) return null;
 
   return (
     <div className="flex items-center justify-between pt-4 border-t border-neutral-800">
@@ -28,8 +37,8 @@ export const Pagination = ({
           variant="outline"
           size="sm"
           className="border-neutral-700 text-neutral-300"
-          disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
+          disabled={!canPrev}
+          onClick={handlePrev}
         >
           <ChevronLeft className="h-4 w-4" />
           Previous
@@ -38,8 +47,8 @@ export const Pagination = ({
           variant="outline"
           size="sm"
           className="border-neutral-700 text-neutral-300"
-          disabled={page >= totalPages}
-          onClick={() => onPageChange(page + 1)}
+          disabled={!canNext}
+          onClick={handleNext}
         >
           Next
           <ChevronRight className="h-4 w-4" />

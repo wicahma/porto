@@ -1,12 +1,9 @@
-import { direction } from "./text";
-
-export interface IFadeProps {
-  direction?: direction;
-  children: React.ReactNode;
-  delay?: number;
-  className?: string;
-  staggerChildren?: number;
-}
+export type direction =
+  | "to-left"
+  | "to-top"
+  | "to-right"
+  | "to-bottom"
+  | "to-center";
 
 export interface IStaggerProps {
   direction?: direction;

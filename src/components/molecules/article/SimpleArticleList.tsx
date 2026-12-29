@@ -2,23 +2,14 @@
 
 import Triangles from "@/assets/svg/triangles";
 import { ArticlePreviewCard } from "@/components/molecules/article/ArticlePreviewCard";
-import { useArticles } from "@/hooks/queries/article.wrapper";
-import { TArticleRow } from "@/interface/entities/article.interface";
-import { useRouter } from "next/navigation";
+import { useSimpleArticleList } from "@/hooks/ui/use-simple-article-list";
 import React from "react";
 
 export const SimpleArticleList: React.FC = () => {
-  const router = useRouter();
-  const { data, isLoading } = useArticles(1, 6);
-  const articles = (data?.articles as TArticleRow[] | undefined) ?? [];
-
-  const handleArticleClick = (slug?: string) => {
-    if (slug) {
-      router.push(`/article/${slug}`);
-    } else {
-      router.push("/article");
-    }
-  };
+  const {
+    data: { articles, isLoading },
+    handlers: { handleArticleOpen, goToArticleIndex },
+  } = useSimpleArticleList();
 
   return (
     <div className="space-y-6">
@@ -33,7 +24,7 @@ export const SimpleArticleList: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => router.push("/article")}
+          onClick={goToArticleIndex}
           className="flex cursor-pointer items-center gap-1 font-mono text-xs uppercase tracking-[0.18em] text-neutral-400 transition-colors hover:text-[var(--signal)]"
         >
           <span>Index</span>
@@ -53,11 +44,11 @@ export const SimpleArticleList: React.FC = () => {
         </div>
       ) : articles.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {articles.map((article, index) => (
+          {articles.map((article) => (
             <ArticlePreviewCard
               key={article.id}
               article={article}
-              onOpen={handleArticleClick}
+              onOpen={handleArticleOpen}
             />
           ))}
         </div>

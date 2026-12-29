@@ -17,7 +17,6 @@ import {
   UpdateArticleInput,
 } from "@/interface/entities/article.interface";
 import { errorWrapper } from "@/utils/error.util";
-import toast from "react-hot-toast";
 
 export const articleKeys = {
   all: ["articles"] as const,

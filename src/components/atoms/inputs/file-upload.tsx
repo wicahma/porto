@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React from "react";
 import { Upload, X, File as FileIcon } from "lucide-react";
 import { SmartImage } from "@/components/atoms/images/ImageWithFallback";
 import { Button } from "../buttons/button";
 import { Label } from "./label";
+import { useFileUpload } from "@/hooks/ui/use-file-upload";
 
 export interface FileUploadProps {
   id: string;
@@ -29,65 +30,18 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   className = "",
   description,
 }) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState<string>("");
-  const [preview, setPreview] = useState<string>("");
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) {
-      onChange(null);
-      setPreview("");
-      return;
-    }
-
-    // Validate file size
-    const fileSizeMB = file.size / (1024 * 1024);
-    if (fileSizeMB > maxSize) {
-      setError(`File size must be less than ${maxSize}MB`);
-      onChange(null);
-      return;
-    }
-
-    setError("");
-    onChange(file);
-
-    // Generate preview for images
-    if (file.type.startsWith("image/")) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      setPreview("");
-    }
-  };
-
-  const handleRemove = () => {
-    onChange(null);
-    setPreview("");
-    setError("");
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-  };
-
-  const handleClick = () => {
-    inputRef.current?.click();
-  };
-
-  const getFileName = () => {
-    if (value instanceof File) {
-      return value.name;
-    }
-    if (typeof value === "string" && value) {
-      return value.split("/").pop() || "Existing file";
-    }
-    return null;
-  };
-
-  const fileName = getFileName();
+  const {
+    inputRef,
+    error,
+    preview,
+    fileName,
+    fileSizeKb,
+    acceptLabel,
+    inputRequired,
+    handleFileChange,
+    handleRemove,
+    handleClick,
+  } = useFileUpload({ value, onChange, accept, maxSize, required });
 
   return (
     <div className={`space-y-2 ${className}`}>
@@ -105,7 +59,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
           accept={accept}
           onChange={handleFileChange}
           className="hidden"
-          required={required && !value}
+          required={inputRequired}
         />
 
         {/* Upload button or file display */}
@@ -122,10 +76,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             )}
             <div className="flex-1 min-w-0">
               <p className="text-sm text-white truncate">{fileName}</p>
-              {value instanceof File && (
-                <p className="text-xs text-neutral-500">
-                  {(value.size / 1024).toFixed(2)} KB
-                </p>
+              {fileSizeKb && (
+                <p className="text-xs text-neutral-500">{fileSizeKb} KB</p>
               )}
             </div>
             <Button
@@ -155,7 +107,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
         {/* File type and size info */}
         <p className="text-xs text-neutral-500">
-          Accepted: {accept.replaceAll("*", "all")} • Max size: {maxSize}MB
+          Accepted: {acceptLabel} • Max size: {maxSize}MB
         </p>
       </div>
     </div>

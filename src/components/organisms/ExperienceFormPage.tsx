@@ -28,7 +28,6 @@ import {
   ChevronUp,
 } from "lucide-react";
 import Link from "next/link";
-import { formatDateRange } from "@/utils/helper/date.utils";
 import { RenderIf } from "@/utils/helper/render-if";
 import { ExperienceLogoField } from "@/components/molecules/experience/ExperienceLogoField";
 import { useExperienceFormPage } from "@/hooks/pages/use-experience-form-page";
@@ -37,17 +36,18 @@ const ExperienceFormPageContent = () => {
   const hooks = useExperienceFormPage();
 
   const { collapsedJobs, company, jobs, location, tags, logo } = hooks.data;
-  const { isEdit, isLoading, setCompany, setLocation, setTags, setLogo } =
-    hooks.state;
   const {
-    addJob,
-    removeJob,
-    updateJob,
-    toggleCollapse,
-    handleSubmit,
-    createExperience,
-    updateExperience,
-  } = hooks.handlers;
+    isEdit,
+    isLoading,
+    isSubmitting,
+    submitLabel,
+    setCompany,
+    setLocation,
+    setTags,
+    setLogo,
+  } = hooks.state;
+  const { addJob, handleRemoveJob, updateJob, toggleCollapse, handleSubmit } =
+    hooks.handlers;
 
   if (isLoading && isEdit) {
     return (
@@ -186,12 +186,7 @@ const ExperienceFormPageContent = () => {
                           </CardTitle>
                           <CardDescription className="text-neutral-400 text-sm">
                             {job.employment_type}
-                            {job.start_date &&
-                              ` • ${formatDateRange(
-                                job.start_date,
-                                job.end_date,
-                                job.is_current,
-                              )}`}
+                            {job.periodLabel}
                           </CardDescription>
                         </div>
                       </div>
@@ -207,10 +202,7 @@ const ExperienceFormPageContent = () => {
                             type="button"
                             variant="ghost"
                             size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              removeJob(index);
-                            }}
+                            onClick={(e) => handleRemoveJob(e, index)}
                             className="text-red-400 hover:text-red-300 hover:bg-red-950/30"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -359,18 +351,10 @@ const ExperienceFormPageContent = () => {
             <Button
               type="submit"
               className="bg-linear-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700"
-              disabled={
-                createExperience.isPending || updateExperience.isPending
-              }
+              disabled={isSubmitting}
             >
               <Save className="mr-2 h-4 w-4" />
-              {createExperience.isPending || updateExperience.isPending
-                ? "Saving..."
-                : !createExperience.isPending &&
-                    !updateExperience.isPending &&
-                    isEdit
-                  ? "Update Experience"
-                  : "Create Experience"}
+              {submitLabel}
             </Button>
           </div>
         </form>

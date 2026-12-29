@@ -184,7 +184,7 @@ export function createLegoClickAudio(): LegoClickAudio {
   const noteLock = () => {
     if (notedLock || process.env.NODE_ENV === "production") return;
     notedLock = true;
-    console.info(
+    console.warn(
       "[lego audio] locked: click anywhere once, then the brick clicks play",
     );
   };

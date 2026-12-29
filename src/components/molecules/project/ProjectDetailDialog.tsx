@@ -2,57 +2,21 @@
 
 import { m, AnimatePresence } from "motion/react";
 import { ArrowUpRight, ExternalLink, X } from "lucide-react";
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
-
-export interface ProjectDetailData {
-  id: string;
-  title: string;
-  description?: string | null;
-  problem?: string | null;
-  solution?: string | null;
-  year?: string | null;
-  tags?: string[] | null;
-  link?: string | null;
-}
-
-interface ProjectDetailDialogProps {
-  project: ProjectDetailData | null;
-  isOpen: boolean;
-  onClose: () => void;
-}
+import { useProjectDetailDialog } from "@/hooks/ui/use-project-detail-dialog";
+import type { ProjectDetailDialogProps } from "@/interface/molecules/project-detail";
 
 export const ProjectDetailDialog = ({
   project,
   isOpen,
   onClose,
 }: ProjectDetailDialogProps) => {
-  // Lock page scroll behind the modal
-  useEffect(() => {
-    if (!isOpen) return;
+  const {
+    state: { isClient, displayLink, linkLabel },
+    handlers: { handleClose, handleWheel },
+  } = useProjectDetailDialog(project, isOpen, onClose);
 
-    const { body } = document;
-    const prevOverflow = body.style.overflow;
-    const prevPadding = body.style.paddingRight;
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-
-    body.style.overflow = "hidden";
-    if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      body.style.overflow = prevOverflow;
-      body.style.paddingRight = prevPadding;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (typeof window === "undefined") return null;
+  if (!isClient) return null;
 
   return createPortal(
     <AnimatePresence mode="wait">
@@ -61,7 +25,7 @@ export const ProjectDetailDialog = ({
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-[150] flex items-center justify-center p-4 md:p-6"
-          onWheel={(e) => e.stopPropagation()}
+          onWheel={handleWheel}
         >
           {/* Lightweight backdrop overlay */}
           <m.div
@@ -70,7 +34,7 @@ export const ProjectDetailDialog = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            onClick={onClose}
+            onClick={handleClose}
           />
 
           {/* Modal Container: wraps both paper cards into one GPU-composited layer */}
@@ -92,7 +56,7 @@ export const ProjectDetailDialog = ({
               {/* Close Button */}
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 className="absolute top-3.5 right-3.5 z-20 cursor-pointer rounded-full border border-white/10 bg-white/5 p-2 text-neutral-300 transition-colors hover:bg-white/10 hover:text-white active:bg-white/15 md:top-4 md:right-4"
                 aria-label="Close dialog"
               >
@@ -119,11 +83,7 @@ export const ProjectDetailDialog = ({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--signal)] hover:underline"
                       >
-                        <span>
-                          {project.link
-                            .replace(/^https?:\/\//, "")
-                            .replace(/\/$/, "")}
-                        </span>
+                        <span>{displayLink}</span>
                         <ArrowUpRight className="h-3 w-3" />
                       </a>
                     )}
@@ -195,11 +155,7 @@ export const ProjectDetailDialog = ({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-full bg-[var(--signal)] px-5 py-2.5 text-sm font-bold text-neutral-950 shadow-lg shadow-emerald-950/40 transition-all hover:scale-[1.02] hover:bg-emerald-400 active:scale-[0.98]"
                     >
-                      <span>
-                        {project.link.includes("github.com")
-                          ? "View Repository"
-                          : "Open Live Website"}
-                      </span>
+                      <span>{linkLabel}</span>
                       <ExternalLink className="h-4 w-4" />
                     </a>
                   </div>

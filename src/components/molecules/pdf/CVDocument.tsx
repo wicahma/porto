@@ -4,13 +4,8 @@ import {
   Text,
   View,
   StyleSheet,
-  Font,
 } from "@react-pdf/renderer";
-import {
-  Experience,
-  ExperienceJob,
-} from "@/interface/entities/experience.interface";
-import { Project } from "@/interface/entities/project.interface";
+import type { CVDocumentProps } from "@/interface/molecules/cv-document";
 
 const styles = StyleSheet.create({
   page: {
@@ -100,18 +95,7 @@ const styles = StyleSheet.create({
   },
 });
 
-interface CVDocumentProps {
-  experiences: (Experience & { jobs: ExperienceJob[] })[];
-  projects: Project[];
-}
-
-const formatDate = (dateString: string) => {
-  if (!dateString) return "Present";
-  const date = new Date(dateString);
-  return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-};
-
-const CVDocument = ({ experiences, projects }: CVDocumentProps) => (
+const CVDocument = ({ data }: CVDocumentProps) => (
   <Document>
     <Page size="A4" style={styles.page}>
       <View style={styles.header}>
@@ -134,12 +118,12 @@ const CVDocument = ({ experiences, projects }: CVDocumentProps) => (
       {/* Experience */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Experience</Text>
-        {experiences.map((exp) => (
+        {data.experiences.map((exp) => (
           <View key={exp.id} style={styles.itemGroup}>
             {/* Company Header */}
             <Text style={styles.itemTitle}>{exp.company}</Text>
             <Text style={{ fontSize: 9, color: "#666", marginBottom: 4 }}>
-              {exp.location} • {exp.total_duration}
+              {exp.meta}
             </Text>
 
             {/* Jobs within company */}
@@ -149,13 +133,10 @@ const CVDocument = ({ experiences, projects }: CVDocumentProps) => (
                   <View>
                     <Text style={styles.itemSubtitle}>{job.position}</Text>
                     <Text style={{ fontSize: 9, color: "#666" }}>
-                      {job.employment_type}
+                      {job.employmentType}
                     </Text>
                   </View>
-                  <Text style={styles.itemDate}>
-                    {formatDate(job.start_date)} -{" "}
-                    {job.is_current ? "Present" : formatDate(job.end_date!)}
-                  </Text>
+                  <Text style={styles.itemDate}>{job.period}</Text>
                 </View>
                 <Text style={styles.itemDescription}>{job.description}</Text>
               </View>
@@ -183,7 +164,7 @@ const CVDocument = ({ experiences, projects }: CVDocumentProps) => (
       {/* Projects */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Projects</Text>
-        {projects.map((project) => (
+        {data.projects.map((project) => (
           <View key={project.id} style={styles.itemGroup}>
             <View style={styles.itemHeader}>
               <Text style={styles.itemTitle}>{project.title}</Text>
