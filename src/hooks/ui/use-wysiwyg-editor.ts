@@ -17,6 +17,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { common, createLowlight } from "lowlight";
 import { useCallback, useEffect, useState } from "react";
 import type {
+  ColorInputHandler,
   WysiwygCommand,
   WysiwygEditorHandlers,
   WysiwygEditorState,
@@ -186,9 +187,9 @@ export function useWysiwygEditor({
     [editor],
   );
 
-  const handleColorInput = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setTextColor(event.target.value);
+  const handleColorInput = useCallback<ColorInputHandler>(
+    (event) => {
+      setTextColor(event.currentTarget.value);
     },
     [setTextColor],
   );

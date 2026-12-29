@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/react";
-import type { ChangeEvent } from "react";
+import type { ComponentProps } from "react";
 
 export type WysiwygCommand =
   | "bold"
@@ -38,10 +38,14 @@ export interface WysiwygEditorState {
   textColor: string;
 }
 
+export type ColorInputHandler = NonNullable<
+  ComponentProps<"input">["onInput"]
+>;
+
 export interface WysiwygEditorHandlers {
   run: (command: WysiwygCommand) => void;
   setTextColor: (color: string) => void;
-  handleColorInput: (event: ChangeEvent<HTMLInputElement>) => void;
+  handleColorInput: ColorInputHandler;
   setLink: () => void;
   addImage: () => void;
   addTable: () => void;
